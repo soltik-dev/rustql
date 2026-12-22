@@ -112,14 +112,21 @@ pub fn hint(mode: TlsMode, error: &str) -> String {
     }
 }
 
+/// rustls deprecates ring only because it lacks post-quantum key exchange. The
+/// alternative, aws-lc-rs, adds a C library to the build of every package.
+#[allow(deprecated)]
+fn ring_provider() -> CryptoProvider {
+    rustls::crypto::ring::default_provider()
+}
+
 fn provider() -> Arc<CryptoProvider> {
-    Arc::new(rustls::crypto::ring::default_provider())
+    Arc::new(ring_provider())
 }
 
 /// The MySQL crate uses the process's default crypto provider: the same
 /// one the rest uses is installed (the first time; afterwards it does nothing).
 pub fn install_provider() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = ring_provider().install_default();
 }
 
 /// Accepts any certificate: the connection is encrypted but the other end
