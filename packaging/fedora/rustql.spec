@@ -1,4 +1,4 @@
-# RPM for COPR (dukerth/rustql). A template: `scripts/release.py spec`
+# RPM for COPR (dukerth/RustQL). A template: `scripts/release.py spec`
 # fills in the @…@ fields (version, the licenses of the vendored crates and
 # the changelog entry) and distribute.yml builds the SRPM with it.
 

@@ -1,6 +1,6 @@
 name: Distribute
 
-# When a release is published: build the RPM in COPR (dukerth/rustql) from
+# When a release is published: build the RPM in COPR (dukerth/RustQL) from
 # the release's vendored source tarball. The website deploy will go here too.
 #
 # Run by hand with a version already released, it sends it to COPR again;
@@ -90,4 +90,4 @@ jobs:
         run: |
           mkdir -p ~/.config
           printf '%s\n' "$COPR_CONFIG" > ~/.config/copr
-          copr-cli build dukerth/rustql "$RUNNER_TEMP"/SRPMS/rustql-*.src.rpm
+          copr-cli build dukerth/RustQL "$RUNNER_TEMP"/SRPMS/rustql-*.src.rpm
