@@ -46,5 +46,25 @@
 
   <!-- Filled in by the version script when preparing each release. -->
   <releases>
+    <release version="0.9.0" date="2026-12-23">
+      <description>
+        <p>First public beta.</p>
+        <p>Added:</p>
+        <ul>
+          <li>MySQL, MariaDB and PostgreSQL connections, several open at once in colour-coded tabs. A connection can be limited to a single database.</li>
+          <li>Database tree with tables and views, favourites and a quick filter.</li>
+          <li>Data grid with keyboard navigation, inline editing, new rows, paging for large tables and highlighting of cells that share the selected value. All pending changes are saved in a single transaction.</li>
+          <li>SQL editor with syntax highlighting, several tabs, run selection, cancellation of running queries and a row limit for results.</li>
+          <li>Query log: copy a query or reopen it in a SQL tab.</li>
+          <li>Export databases or tables to a SQL file, a folder, another database on the same server or a remote server, for both MySQL and PostgreSQL.</li>
+          <li>Encrypted connections (TLS) with certificate verification against the system authorities or a custom CA, and a padlock in the status bar.</li>
+          <li>Passwords stored in the system keyring.</li>
+          <li>Interface in English, Spanish, French, Italian and Brazilian Portuguese, following the system language or chosen in Settings.</li>
+          <li>Light and dark themes, selectable fonts and remembered window size.</li>
+          <li>Packages for Windows (installer and portable zip), macOS (universal disk image for Apple Silicon and Intel) and Linux (AppImage, tarball, .deb, and a COPR repository for Fedora and Enterprise Linux 9 and 10).</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/soltik-dev/rustql/releases/tag/v0.9.0</url>
+    </release>
   </releases>
 </component>

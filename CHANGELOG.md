@@ -6,6 +6,8 @@ All notable changes to RustQL are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-23
+
 First public beta.
 
 ### Added
@@ -31,4 +33,5 @@ First public beta.
   image for Apple Silicon and Intel) and Linux (AppImage, tarball, .deb, and
   a COPR repository for Fedora and Enterprise Linux 9 and 10).
 
-[Unreleased]: https://github.com/soltik-dev/rustql/commits/main
+[Unreleased]: https://github.com/soltik-dev/rustql/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/soltik-dev/rustql/releases/tag/v0.9.0

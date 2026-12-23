@@ -27,10 +27,29 @@ A fast, native desktop client for MySQL, MariaDB and PostgreSQL, written in Rust
 
 ## Install
 
-Builds for Windows, macOS and Linux (AppImage and a Fedora COPR repository)
-will be published on [rustql.com](https://rustql.com) and on
-[GitHub Releases](https://github.com/soltik-dev/rustql/releases) with the
-first beta.
+Download the package for your system from
+[GitHub Releases](https://github.com/soltik-dev/rustql/releases):
+
+| System | Package |
+|---|---|
+| Windows 10 or later (x86_64) | `-setup.exe` installer, or the portable `.zip` |
+| macOS 11 or later (Apple Silicon and Intel) | `.dmg` |
+| Debian, Ubuntu and derivatives (x86_64) | `.deb` |
+| Any other Linux with glibc 2.28 or later (x86_64) | `.AppImage` or `.tar.gz` |
+
+On Fedora and Enterprise Linux 9 and 10, install it from
+[COPR](https://copr.fedorainfracloud.org/coprs/dukerth/RustQL/) to get updates
+with the rest of the system:
+
+```sh
+sudo dnf copr enable dukerth/RustQL
+sudo dnf install rustql
+```
+
+The Windows and macOS packages are not signed yet, so the system warns the
+first time you open them. On Windows, choose *More info* → *Run anyway*. On
+macOS, try to open the app once and then allow it in *System Settings* →
+*Privacy & Security* → *Open Anyway*.
 
 ## Build from source
 
