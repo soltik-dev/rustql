@@ -172,11 +172,7 @@ fn toolbar(
     let ctrl_f = ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::F));
 
     ui.horizontal(|ui| {
-        let fav_btn = ui.add(
-            egui::Button::new(STAR_FILLED)
-                .selected(*show_only_fav)
-                .small(),
-        );
+        let fav_btn = theme::icon_button(ui, STAR_FILLED, *show_only_fav);
         if fav_btn.clicked() {
             *show_only_fav = !*show_only_fav;
         }
@@ -185,30 +181,36 @@ fn toolbar(
         } else {
             t!("tree-filter-favourites")
         });
-        let refresh_btn = ui.add(egui::Button::new(REFRESH).small());
+        let refresh_btn = theme::icon_button(ui, REFRESH, false);
         if refresh_btn.clicked() {
             out.action = SidebarAction::Refresh;
         }
         refresh_btn.on_hover_text(t!("tree-reload"));
 
-        // Pill-style search box
-        egui::Frame::NONE
-            .fill(p.bg_surface)
-            .stroke(egui::Stroke::new(1.0, p.border_subtle))
-            .corner_radius(egui::CornerRadius::same(theme::RADIUS_LG))
-            .inner_margin(egui::Margin::symmetric(8, 3))
-            .show(ui, |ui| {
-                let search_resp = ui.add(
-                    egui::TextEdit::singleline(table_search)
-                        .id_salt("sidebar_table_search")
-                        .hint_text(format!("{}  {CMD}F", t!("tree-search")))
-                        .frame(egui::Frame::NONE)
-                        .desired_width(f32::INFINITY),
-                );
-                if ctrl_f {
-                    search_resp.request_focus();
-                }
-            });
+        // Pill-style search box. The shortcut goes in the tooltip: next to the
+        // hint it does not fit in the default width of the panel.
+        let widgets = &mut ui.visuals_mut().widgets;
+        for state in [
+            &mut widgets.inactive,
+            &mut widgets.hovered,
+            &mut widgets.active,
+        ] {
+            state.corner_radius = egui::CornerRadius::same(theme::RADIUS_LG);
+        }
+        let search_resp = ui
+            .add(
+                egui::TextEdit::singleline(table_search)
+                    .id_salt("sidebar_table_search")
+                    .hint_text(t!("tree-search"))
+                    .background_color(p.bg_surface)
+                    .margin(egui::Margin::symmetric(8, 5))
+                    .align(egui::Align2::LEFT_CENTER)
+                    .desired_width(f32::INFINITY),
+            )
+            .on_hover_text(format!("{}  {CMD}F", t!("tree-search")));
+        if ctrl_f {
+            search_resp.request_focus();
+        }
     });
 }
 

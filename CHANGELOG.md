@@ -6,6 +6,15 @@ All notable changes to RustQL are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Buttons above the data grid, in the sidebar and in the export dialog are as
+  tall as the rest, and the status bar no longer cuts its buttons off.
+- The hint of the sidebar search box fits in every language; its shortcut is
+  now in the tooltip.
+- Export dialog: the path field takes the available width and a proper line
+  separates the two columns.
+
 ## [0.9.0] - 2026-12-23
 
 First public beta.

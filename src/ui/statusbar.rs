@@ -9,6 +9,20 @@ use crate::ui::theme;
 /// The version with the commit for development builds (see build.rs).
 const APP_VERSION: &str = env!("RUSTQL_VERSION");
 
+/// Vertical margin between the edge of the bar and its buttons.
+const MARGIN_Y: i8 = 2;
+
+/// Height of the bar: its buttons fit whole at any font size.
+pub fn height(ui: &egui::Ui) -> f32 {
+    theme::control_height(ui) + 2.0 * f32::from(MARGIN_Y)
+}
+
+pub fn frame(ui: &egui::Ui) -> egui::Frame {
+    egui::Frame::new()
+        .fill(theme::get(ui).bg_sunken)
+        .inner_margin(egui::Margin::symmetric(8, MARGIN_Y))
+}
+
 /// VSCode-style bottom bar with panel buttons, version and connection status.
 pub fn show(
     ui: &mut egui::Ui,
