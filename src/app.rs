@@ -12,8 +12,6 @@ use crate::ui::log_panel::LogAction;
 use crate::ui::modals::ModalState;
 use crate::ui::{log_panel, settings_panel, statusbar, theme};
 
-const STATUSBAR_HEIGHT: f32 = 26.0;
-
 /// Visibility of the global panels (shared by every connection).
 pub struct UiPanelState {
     pub show_sidebar: bool,
@@ -300,13 +298,12 @@ impl eframe::App for RustqlApp {
         // ── Global panels (before the session's) ──────────────────────────
         // Bottom edge of the coloured frame: above the log, or above the
         // status bar if the log is hidden.
+        let statusbar_height = statusbar::height(ui);
         let mut frame_bottom = {
             let status = self.sessions[self.active].status();
-            let statusbar_frame =
-                egui::Frame::side_top_panel(ui.style()).fill(theme::get(ui).bg_sunken);
             egui::Panel::bottom("statusbar")
-                .exact_size(STATUSBAR_HEIGHT)
-                .frame(statusbar_frame)
+                .exact_size(statusbar_height)
+                .frame(statusbar::frame(ui))
                 .show(ui, |ui| {
                     statusbar::show(
                         ui,
@@ -399,7 +396,7 @@ impl eframe::App for RustqlApp {
         }
 
         // Notifications: on top of everything else, above the status bar
-        self.shared.toasts.show(ctx, STATUSBAR_HEIGHT + 12.0);
+        self.shared.toasts.show(ctx, statusbar_height + 12.0);
     }
 }
 

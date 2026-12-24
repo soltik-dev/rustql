@@ -315,6 +315,27 @@ pub fn section_label(ui: &mut egui::Ui, text: &str) {
     ui.label(job);
 }
 
+/// Height of a button or a single-line text field with the current font.
+pub fn control_height(ui: &egui::Ui) -> f32 {
+    let spacing = ui.spacing();
+    let text = ui.text_style_height(&egui::TextStyle::Body);
+    (text + 2.0 * spacing.button_padding.y).max(spacing.interact_size.y)
+}
+
+/// Square button for a single glyph, as tall as the other controls.
+pub fn icon_button(ui: &mut egui::Ui, icon: &str, selected: bool) -> egui::Response {
+    let side = control_height(ui);
+    ui.scope(|ui| {
+        ui.spacing_mut().button_padding.x = 4.0;
+        ui.add(
+            egui::Button::new(icon)
+                .selected(selected)
+                .min_size(egui::Vec2::splat(side)),
+        )
+    })
+    .inner
+}
+
 fn tinted_button(
     ui: &mut egui::Ui,
     text: impl Into<egui::WidgetText>,

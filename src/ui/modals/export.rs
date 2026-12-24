@@ -1,6 +1,7 @@
 //! Export dialog: configure the destination, follow the progress table by
 //! table and show the result.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
@@ -157,7 +158,8 @@ fn render_export_config(
     // with the footer below, the window would auto-grow every frame forever.
     ui.scope(|ui| {
         ui.set_max_height(350.0);
-        egui_extras::StripBuilder::new(ui)
+        let mut divider_x = 0.0;
+        let columns = egui_extras::StripBuilder::new(ui)
             .size(egui_extras::Size::exact(190.0))
             .size(egui_extras::Size::exact(8.0))
             .size(egui_extras::Size::remainder())
@@ -171,10 +173,10 @@ fn render_export_config(
                     ));
                     ui.add_space(2.0);
                     ui.horizontal(|ui| {
-                        if ui.small_button(t!("export-select-all")).clicked() {
+                        if ui.button(t!("export-select-all")).clicked() {
                             tables.iter_mut().for_each(|t| t.selected = true);
                         }
-                        if ui.small_button(t!("export-select-none")).clicked() {
+                        if ui.button(t!("export-select-none")).clicked() {
                             tables.iter_mut().for_each(|t| t.selected = false);
                         }
                     });
@@ -189,9 +191,7 @@ fn render_export_config(
                 });
 
                 // ── Separator ──────────────────────────────────────────────────
-                strip.cell(|ui| {
-                    ui.separator();
-                });
+                strip.cell(|ui| divider_x = ui.max_rect().center().x);
 
                 // ── Right column: destination + options ────────────────────────
                 strip.cell(|ui| {
@@ -211,20 +211,11 @@ fn render_export_config(
                     }
                     if is_sqlfile {
                         if let ExportDestination::SqlFile { path } = destination {
-                            ui.horizontal(|ui| {
-                                ui.add(
-                                    egui::TextEdit::singleline(path)
-                                        .hint_text("/ruta/archivo.sql")
-                                        .desired_width(200.0),
-                                );
-                                if ui.small_button("…").clicked()
-                                    && let Some(p) = rfd::FileDialog::new()
-                                        .add_filter("SQL", &["sql"])
-                                        .set_file_name(format!("{source_db}.sql"))
-                                        .save_file()
-                                {
-                                    *path = p.to_string_lossy().to_string();
-                                }
+                            path_row(ui, path, "/ruta/archivo.sql", || {
+                                rfd::FileDialog::new()
+                                    .add_filter("SQL", &["sql"])
+                                    .set_file_name(format!("{source_db}.sql"))
+                                    .save_file()
                             });
                         }
                         ui.add_space(4.0);
@@ -237,17 +228,8 @@ fn render_export_config(
                     }
                     if is_folder {
                         if let ExportDestination::Folder { path } = destination {
-                            ui.horizontal(|ui| {
-                                ui.add(
-                                    egui::TextEdit::singleline(path)
-                                        .hint_text("/ruta/carpeta/")
-                                        .desired_width(200.0),
-                                );
-                                if ui.small_button("…").clicked()
-                                    && let Some(p) = rfd::FileDialog::new().pick_folder()
-                                {
-                                    *path = p.to_string_lossy().to_string();
-                                }
+                            path_row(ui, path, "/ruta/carpeta/", || {
+                                rfd::FileDialog::new().pick_folder()
                             });
                         }
                         ui.add_space(4.0);
@@ -343,6 +325,7 @@ fn render_export_config(
                     }
                 });
             });
+        column_divider(ui, divider_x, columns.rect.y_range());
     });
 
     // ── Footer ─────────────────────────────────────────────────────────────
@@ -383,6 +366,37 @@ fn render_export_config(
     });
 
     action
+}
+
+/// Vertical line between two columns, painted once their height is known: a
+/// separator in a cell of its own would stretch the dialog to its maximum height.
+fn column_divider(ui: &egui::Ui, x: f32, y_range: egui::Rangef) {
+    let stroke = ui.visuals().widgets.noninteractive.bg_stroke;
+    ui.painter().vline(x, y_range, stroke);
+}
+
+/// Path field that takes the available width, with the button that picks the
+/// path in the system dialog.
+fn path_row(
+    ui: &mut egui::Ui,
+    path: &mut String,
+    hint: &'static str,
+    browse: impl FnOnce() -> Option<PathBuf>,
+) {
+    ui.horizontal(|ui| {
+        let button_width = theme::control_height(ui) + ui.spacing().item_spacing.x;
+        ui.add(
+            egui::TextEdit::singleline(path)
+                .hint_text(hint)
+                .align(egui::Align2::LEFT_CENTER)
+                .desired_width(ui.available_width() - button_width),
+        );
+        if theme::icon_button(ui, "…", false).clicked()
+            && let Some(picked) = browse()
+        {
+            *path = picked.to_string_lossy().to_string();
+        }
+    });
 }
 
 /// Without profiles, the remote destination points to no chosen server
@@ -431,7 +445,8 @@ fn render_export_running(
 
     ui.scope(|ui| {
         ui.set_max_height(260.0);
-        egui_extras::StripBuilder::new(ui)
+        let mut divider_x = 0.0;
+        let columns = egui_extras::StripBuilder::new(ui)
             .size(egui_extras::Size::exact(220.0))
             .size(egui_extras::Size::exact(8.0))
             .size(egui_extras::Size::remainder())
@@ -477,9 +492,7 @@ fn render_export_running(
                         });
                 });
 
-                strip.cell(|ui| {
-                    ui.separator();
-                });
+                strip.cell(|ui| divider_x = ui.max_rect().center().x);
 
                 // Right panel: statistics
                 strip.cell(|ui| {
@@ -497,6 +510,7 @@ fn render_export_running(
                     ));
                 });
             });
+        column_divider(ui, divider_x, columns.rect.y_range());
     });
 
     ui.separator();
@@ -538,7 +552,8 @@ fn render_export_done(
 
     ui.scope(|ui| {
         ui.set_max_height(260.0);
-        egui_extras::StripBuilder::new(ui)
+        let mut divider_x = 0.0;
+        let columns = egui_extras::StripBuilder::new(ui)
             .size(egui_extras::Size::exact(220.0))
             .size(egui_extras::Size::exact(8.0))
             .size(egui_extras::Size::remainder())
@@ -576,9 +591,7 @@ fn render_export_done(
                         });
                 });
 
-                strip.cell(|ui| {
-                    ui.separator();
-                });
+                strip.cell(|ui| divider_x = ui.max_rect().center().x);
 
                 strip.cell(|ui| {
                     if error_count == 0 {
@@ -612,6 +625,7 @@ fn render_export_done(
                     ui.label(destination_label(destination));
                 });
             });
+        column_divider(ui, divider_x, columns.rect.y_range());
     });
 
     ui.separator();

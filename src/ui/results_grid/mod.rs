@@ -424,6 +424,10 @@ fn info_bar(ui: &mut egui::Ui, bar: &InfoBar) -> GridAction {
     let mut action = GridAction::None;
     let p = theme::get(ui);
 
+    // The row starts as tall as its buttons: a wrapped row does not realign
+    // what it already placed when something taller comes, with large fonts.
+    let interact_height = ui.spacing().interact_size.y;
+    ui.spacing_mut().interact_size.y = theme::control_height(ui);
     ui.horizontal_wrapped(|ui| {
         ui.strong(&bar.name);
         if pager.paged() {
@@ -442,7 +446,7 @@ fn info_bar(ui: &mut egui::Ui, bar: &InfoBar) -> GridAction {
                 .on_hover_text(t!("grid-page-size-hint", count = pager.page_size));
             let mut go = |ui: &mut egui::Ui, label: &str, hint: &str, page: Option<usize>| {
                 let button = ui
-                    .add_enabled(!busy && page.is_some(), egui::Button::new(label).small())
+                    .add_enabled(!busy && page.is_some(), egui::Button::new(label))
                     .on_hover_text(hint);
                 if button.clicked()
                     && let Some(page) = page
@@ -486,7 +490,7 @@ fn info_bar(ui: &mut egui::Ui, bar: &InfoBar) -> GridAction {
             .on_hover_text(t!("grid-view-read-only-hint"));
         } else if !data.columns.is_empty()
             && ui
-                .small_button(format!("{PLUS} {}", t!("grid-row")))
+                .button(format!("{PLUS} {}", t!("grid-row")))
                 .on_hover_text(format!("{}  {CMD}Ins", t!("grid-insert-row-hint")))
                 .clicked()
         {
@@ -521,7 +525,7 @@ fn info_bar(ui: &mut egui::Ui, bar: &InfoBar) -> GridAction {
                 .show(ui, |ui| {
                     ui.label(format!("{} {arrow}", spec.col_name));
                     if ui
-                        .small_button("x")
+                        .add(egui::Button::new("×").small().frame(false))
                         .on_hover_text(t!("grid-sort-remove", column = &spec.col_name))
                         .clicked()
                     {
@@ -533,13 +537,14 @@ fn info_bar(ui: &mut egui::Ui, bar: &InfoBar) -> GridAction {
         }
         if sorts.len() > 1
             && ui
-                .small_button(t!("grid-sort-clear"))
+                .button(t!("grid-sort-clear"))
                 .on_hover_text(t!("grid-sort-clear-hint"))
                 .clicked()
         {
             action = GridAction::SortChanged(Vec::new());
         }
     });
+    ui.spacing_mut().interact_size.y = interact_height;
 
     action
 }
