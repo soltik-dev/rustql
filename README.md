@@ -91,6 +91,17 @@ text is added there first and then to every other language. `cargo test`
 checks that every language has every text the code uses, with the same
 arguments, and that the files parse.
 
+## Code signing policy
+
+The Windows packages are not signed yet. [The code signing policy](CODE_SIGNING.md)
+says what will be signed, how it is built and who approves it.
+
+## Privacy
+
+No accounts, no telemetry: RustQL only connects to the database servers you
+tell it to. Passwords you save go to the system keyring; everything else stays
+in local files. See the [privacy policy](PRIVACY.md).
+
 ## License
 
 Copyright © 2026 Alberto López
